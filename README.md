@@ -1,4 +1,4 @@
-# OptiCourier – Priority-Aware Courier Route Optimization
+# OptiCourier – Courier Route Optimization
 
 ## Overview
 
@@ -78,5 +78,101 @@ OptiCourier models this idea using delivery priorities:
 
 The current system follows a **priority-first strategy**:
 
-```text
+
+
+# Future Plans
+
+The current version of OptiCourier follows a **priority-first delivery strategy**. High-priority deliveries are always considered before medium- and low-priority deliveries because they represent a higher service commitment.
+
+However, priority alone may not always produce the best overall business outcome.
+
+The next version of OptiCourier will focus on making the routing strategy **configurable and cost-aware**.
+
+## 1. Customizable Priority Pricing
+
+Currently, the system uses fixed priority values:
+
+High   → 3  
+Medium → 2  
+Low    → 1  
+Normal → 0  
+
+In the future, these priorities can be associated with actual configurable prices or business values.
+
+For example:
+
+High Priority Upgrade   → ₹30  
+Medium Priority Upgrade → ₹20  
+Low Priority Upgrade    → ₹10  
+Normal Delivery         → Base delivery value  
+
+The courier company could customize these values according to its business model.
+
+This would make the priority system more realistic instead of relying only on fixed numerical values.
+
+---
+
+## 2. Cost-Benefit Based Delivery Selection
+
+The current system intentionally follows:
+
 High → Medium → Low → Normal
+
+In a future version, the algorithm could compare the **business benefit of different delivery options** with the cost of travelling.
+
+For example:
+
+Option A:  
+Path Cost = ₹15  
+1 High-Priority Delivery  
+Priority Benefit = ₹30  
+
+Option B:  
+Path Cost = ₹15  
+2 Medium-Priority Deliveries  
+Priority Benefit = ₹20 + ₹20 = ₹40  
+
+In this situation, although the individual delivery in Option A has higher priority, Option B provides greater total business value.
+
+A future algorithm could therefore select the option with the better overall benefit.
+
+The decision could consider:
+
+Total Delivery Value  
++ Priority Upgrade Revenue  
+- Travel Cost  
+- Fuel Cost  
+- Time Cost  
+
+This would allow the system to make routing decisions based on both **customer service commitments and business profitability**.
+
+---
+
+## 3. Global Route Optimization
+
+The current implementation is a **priority-aware heuristic**.
+
+It does not attempt to calculate every possible combination and ordering of deliveries because that can become computationally expensive.
+
+A future version could explore global optimization methods that evaluate the overall delivery plan.
+
+The objective could be defined as:
+
+> Maximize total delivery value while minimizing travel cost and respecting priority requirements.
+
+Possible approaches include:
+
+- Vehicle Routing Problem (VRP) techniques
+- Travelling Salesperson Problem (TSP) variants
+- Dynamic Programming
+- Branch and Bound
+- Genetic Algorithms
+- Other metaheuristic optimization techniques
+
+The goal would not simply be to find the shortest route, but to find the best balance between:
+
+Priority Commitments  
++ Revenue  
++ Number of Completed Deliveries  
+- Travel Cost  
+- Delivery Time  
