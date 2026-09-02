@@ -1,71 +1,82 @@
-# 🚚 OptiCourier – Smart Courier & Delivery Optimization
+# OptiCourier – Priority-Aware Courier Route Optimization
 
-**One-line description:**
-An intelligent courier and delivery management system powered by C++ and graph algorithms to find the most efficient delivery routes.
+## Overview
 
----
+OptiCourier is a C++-based courier and delivery route optimization system designed to handle multiple deliveries with different priority levels.
 
-## ✨ Features
+In a real delivery business, minimizing the total travel distance is not always the only objective. Some customers may pay for premium or priority delivery services, requiring their packages to be handled before standard deliveries.
 
-* 📦 **Courier Management** – Handle multiple deliveries with ease.
-* 🗺️ **Optimized Routing** – Uses **Dijkstra’s Algorithm** for shortest path calculation.
-* 🧩 **Modular Code** – Clean separation of logic across multiple files (`graph.cpp`, `delivery.cpp`, etc.).
-* 📂 **File-Based Input** – Reads delivery and map data from text files for flexibility.
-* ⚡ **Fast & Efficient** – Optimized for performance in large delivery networks.
+OptiCourier addresses this requirement by combining **priority-based delivery scheduling** with **graph-based shortest path algorithms**.
+
+The system prioritizes important deliveries while still using efficient routes. When multiple shortest paths are available for a destination, it evaluates the deliveries that can be completed along each path and selects the route that provides greater delivery value.
 
 ---
 
-## 📂 Project Structure
+## Problem Statement
 
-```
-OptiCourier-main/
-│── main.cpp         # Entry point of the program
-│── delivery.cpp     # Courier and delivery logic
-│── dijkstra.cpp     # Dijkstra’s algorithm implementation
-│── graph.cpp        # Graph representation and operations
-│── headers.h        # Header file with declarations
-│── delivery.txt     # Sample delivery data
-│── map.txt          # Sample map/graph data
-```
+Traditional route optimization focuses primarily on finding the shortest possible route. However, a courier company may have additional business requirements.
 
----
+For example:
 
-## 🚀 Getting Started
+- Some customers may pay extra for high-priority delivery.
+- High-priority deliveries may need to be completed before standard deliveries.
+- Multiple deliveries may lie along the same route.
+- When two routes have the same travel cost, one route may allow the courier to complete more valuable deliveries than the other.
 
-### 🔧 Compile and Run
+Therefore, the problem is not simply:
 
-1. Open terminal/command prompt in the project directory.
-2. Compile the program:
+> "How can we find the globally shortest route?"
 
-   ```bash
-   g++ main.cpp delivery.cpp dijkstra.cpp graph.cpp -o OptiCourier
-   ```
-3. Run it:
+Instead, the problem addressed by OptiCourier is:
 
-   ```bash
-   ./OptiCourier
-   ```
-
-### 📝 Input Files
-
-* **`map.txt`** → Defines the graph/network of routes.
-* **`delivery.txt`** → Contains courier/delivery details.
-
-You can edit these files to test different delivery networks.
+> **How can a courier service prioritize important deliveries while using shortest-path routing and opportunistically completing additional deliveries along the selected route?**
 
 ---
 
-## 📸 Example Workflow
+## Solution Approach
 
-1. Define cities/locations and routes in `map.txt`.
-2. Add delivery requests in `delivery.txt`.
-3. Run the program – OptiCourier will compute the shortest and most efficient delivery paths.
+OptiCourier uses a **priority-aware routing heuristic**.
+
+The system follows these main steps:
+
+1. Read the road network from `map.txt`.
+2. Read delivery destinations and their priority levels from `delivery.txt`.
+3. Sort pending deliveries according to priority.
+4. Select the highest-priority pending delivery.
+5. Use Dijkstra's Algorithm to find the shortest path or all equal-cost shortest paths to that destination.
+6. If multiple shortest paths exist, evaluate the pending deliveries encountered along each path.
+7. Select the path with the highest delivery score.
+8. Mark all deliveries encountered on the selected path as completed.
+9. Continue the process for the remaining deliveries.
+10. Display the final route, total route weight, and delivery summary.
+
+This approach ensures that priority commitments are respected while avoiding unnecessary travel when additional deliveries can be completed on the same route.
 
 ---
 
+## Why Priority-Based Routing?
 
-This project is for educational and demonstration purposes.
+In a real courier company, every delivery may not have the same business value.
 
----
+For example, a customer may pay an additional amount for:
 
-🚀 **OptiCourier – Deliver Smarter, Faster, Better!**
+- Express delivery
+- Same-day delivery
+- Premium delivery
+- High-priority handling
+
+Because of this, a company may intentionally choose to serve high-priority customers before optimizing the overall route for every package.
+
+OptiCourier models this idea using delivery priorities:
+
+| Priority | Priority Value |
+|----------|---------------:|
+| High     | 3 |
+| Medium   | 2 |
+| Low      | 1 |
+| Normal   | 0 |
+
+The current system follows a **priority-first strategy**:
+
+```text
+High → Medium → Low → Normal
