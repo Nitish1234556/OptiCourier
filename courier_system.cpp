@@ -181,6 +181,22 @@ void CourierSystem::optimizeRoute(
 
 
         // ==================================
+        // ADD PATH TO FINAL ROUTE
+        // ==================================
+
+        if (bestPath.empty() || bestPath.front() != finalRoute.back()) {
+            cout << "Error: Route continuity broken!\n";
+            continue;
+        }
+
+        finalRoute.insert(
+            finalRoute.end(),
+            bestPath.begin() + 1,
+            bestPath.end()
+        );
+
+
+        // ==================================
         // MARK DELIVERIES COVERED BY PATH
         // ==================================
 
@@ -189,7 +205,6 @@ void CourierSystem::optimizeRoute(
             if (d.isCompleted()) {
                 continue;
             }
-
 
             if (
                 find(
@@ -205,35 +220,7 @@ void CourierSystem::optimizeRoute(
         }
 
 
-
-        // ==================================
-        // ADD PATH TO FINAL ROUTE
-        // ==================================
-
-        if (
-            !finalRoute.empty() &&
-            bestPath.front()
-            == finalRoute.back()
-        ) {
-
-            finalRoute.insert(
-                finalRoute.end(),
-                bestPath.begin() + 1,
-                bestPath.end()
-            );
-
-        } else {
-
-            finalRoute.insert(
-                finalRoute.end(),
-                bestPath.begin(),
-                bestPath.end()
-            );
-        }
-
-
-
-        src = delivery.getDestination();
+        src = finalRoute.back();
     }
 
 
@@ -277,6 +264,14 @@ void CourierSystem::optimizeRoute(
             normalDestinations.end()
         );
 
+        normalDestinations.erase(
+            unique(
+                normalDestinations.begin(),
+                normalDestinations.end()
+            ),
+            normalDestinations.end()
+        );
+
 
         do {
 
@@ -307,10 +302,10 @@ void CourierSystem::optimizeRoute(
                 }
 
 
-                // Same logic as original project:
-                // count number of edges
-                totalWeight +=
-                    paths[0].size() - 1;
+                // calculate weight
+                for (int i = 0; i < paths[0].size() - 1; i++) {
+                    totalWeight += graph.getEdgeWeight(paths[0][i], paths[0][i + 1]);
+                }
 
 
                 tempSrc = dest;
@@ -359,25 +354,16 @@ void CourierSystem::optimizeRoute(
                     paths[0];
 
 
-                if (
-                    finalRoute.back()
-                    == path.front()
-                ) {
-
-                    finalRoute.insert(
-                        finalRoute.end(),
-                        path.begin() + 1,
-                        path.end()
-                    );
-
-                } else {
-
-                    finalRoute.insert(
-                        finalRoute.end(),
-                        path.begin(),
-                        path.end()
-                    );
+                if (path.front() != finalRoute.back()) {
+                    cout << "Error: Route continuity broken!\n";
+                    continue;
                 }
+
+                finalRoute.insert(
+                    finalRoute.end(),
+                    path.begin() + 1,
+                    path.end()
+                );
 
 
                 // Mark matching delivery completed
@@ -396,7 +382,7 @@ void CourierSystem::optimizeRoute(
                 }
 
 
-                src = dest;
+                src = finalRoute.back();
             }
         }
     }
